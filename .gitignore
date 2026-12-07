@@ -1,12 +1,7 @@
 # ---------------------------------------------------------------------------
-# Local-only agent/specification files (never pushed)
+# Local-only agent workspace (never pushed)
 # ---------------------------------------------------------------------------
-instructions.md
-master_prompt.md
-PROJECT_STATE.md
-AGENTS.md
-CLAUDE.md
-*.local.md
+.workspace/
 
 # ---------------------------------------------------------------------------
 # Secrets and environment files
