@@ -124,3 +124,9 @@ temp/
 test-results/
 screenshots/
 *.png
+
+# Report deliverables (PNG screenshots are intentionally committed)
+!deliverables/
+!deliverables/assets/
+!deliverables/assets/screenshots/
+!deliverables/assets/screenshots/*.png
