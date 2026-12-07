@@ -31,7 +31,7 @@ axon:
     events: jackson
     messages: jackson
   eventhandling:
-    tokenstore: jpa
+    tokenstore: jdbc
     processors:
       transfer-projection:
         mode: tracking
@@ -46,18 +46,13 @@ banking:
       base-url: ${BENEFICIARY_SERVICE_URL:http://beneficiary-service:8081}
       connect-timeout: 2s
       read-timeout: 5s
-  transfer:
-    # Strict business threshold; exactly this amount is rejected.
-    minimum-amount-exclusive: 100.00
-    currency: MAD
-  balance:
-    adapter: deterministic
-  accounts:
-    # Clearly simulated source accounts available in the demo UI/form.
-    - rib: "011780000012345678901232"
-      label: "Compte courant — POC"
-    - rib: "022780000098765432101218"
-      label: "Compte épargne — POC"
+  demo:
+    # Clearly simulated source accounts; not real banking data.
+    accounts:
+      - rib: "011780000012345678901232"
+        label: "Compte courant — POC"
+      - rib: "022780000098765432101218"
+        label: "Compte épargne — POC"
 
 eureka:
   client:
