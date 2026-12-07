@@ -10,10 +10,6 @@ spring:
   cloud:
     config:
       fail-fast: false
-  security:
-    user:
-      name: disabled
-      password: disabled
 
 server:
   shutdown: graceful

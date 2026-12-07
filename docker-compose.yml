@@ -1,0 +1,204 @@
+name: banking-transfers-poc
+
+x-spring-common: &spring-common
+  restart: unless-stopped
+  environment: &spring-common-env
+    SPRING_PROFILES_ACTIVE: docker
+    SPRING_CONFIG_IMPORT: optional:configserver:http://config-service:8888
+    SPRING_CLOUD_CONFIG_FAIL_FAST: "false"
+    CONFIG_SERVER_URL: http://config-service:8888
+    EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+    AXON_SERVER_SERVERS: axonserver:8124
+    JWT_SECRET: ${JWT_SECRET}
+    JWT_ISSUER: ${JWT_ISSUER:-banking-transfers-poc}
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    container_name: banking-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      BENEFICIARY_DB_PASSWORD: ${BENEFICIARY_DB_PASSWORD}
+      TRANSFER_DB_PASSWORD: ${TRANSFER_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  axonserver:
+    image: axoniq/axonserver:2024.2.24
+    container_name: banking-axonserver
+    restart: unless-stopped
+    environment:
+      AXONIQ_AXONSERVER_NAME: axonserver
+      AXONIQ_AXONSERVER_HOSTNAME: axonserver
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+    ports:
+      - "127.0.0.1:${AXON_HTTP_PORT:-8024}:8024"
+      - "127.0.0.1:${AXON_GRPC_PORT:-8124}:8124"
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events
+      - axon-log:/axonserver/log
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8024/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  config-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: config-service
+    image: banking/config-service:0.1.0
+    container_name: banking-config-service
+    restart: unless-stopped
+    environment:
+      CONFIG_REPO_LOCATION: file:/config-repo
+    ports:
+      - "127.0.0.1:${CONFIG_PORT:-8888}:8888"
+    volumes:
+      - ./config-repo:/config-repo:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  discovery-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: discovery-service
+    image: banking/discovery-service:0.1.0
+    container_name: banking-discovery-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${EUREKA_PORT:-8761}:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8761/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  beneficiary-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: beneficiary-service
+    image: banking/beneficiary-service:0.1.0
+    container_name: banking-beneficiary-service
+    <<: *spring-common
+    environment:
+      <<: *spring-common-env
+      BENEFICIARY_DB_URL: jdbc:postgresql://postgres:5432/beneficiary_db
+      BENEFICIARY_DB_USER: ${BENEFICIARY_DB_USER}
+      BENEFICIARY_DB_PASSWORD: ${BENEFICIARY_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${BENEFICIARY_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      axonserver:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+
+  transfer-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: transfer-service
+    image: banking/transfer-service:0.1.0
+    container_name: banking-transfer-service
+    <<: *spring-common
+    environment:
+      <<: *spring-common-env
+      TRANSFER_DB_URL: jdbc:postgresql://postgres:5432/transfer_db
+      TRANSFER_DB_USER: ${TRANSFER_DB_USER}
+      TRANSFER_DB_PASSWORD: ${TRANSFER_DB_PASSWORD}
+      BENEFICIARY_SERVICE_URL: http://beneficiary-service:8081
+    ports:
+      - "127.0.0.1:${TRANSFER_PORT:-8082}:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      axonserver:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      beneficiary-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: gateway-service
+    image: banking/gateway-service:0.1.0
+    container_name: banking-gateway-service
+    <<: *spring-common
+    environment:
+      <<: *spring-common-env
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD}
+      DEMO_CUSTOMER2_PASSWORD: ${DEMO_CUSTOMER2_PASSWORD}
+      DEMO_OPERATOR_PASSWORD: ${DEMO_OPERATOR_PASSWORD}
+      FRONTEND_ALLOWED_ORIGINS: ${FRONTEND_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  postgres-data:
+    name: banking-postgres-data
+  axon-data:
+    name: banking-axon-data
+  axon-events:
+    name: banking-axon-events
+  axon-log:
+    name: banking-axon-log

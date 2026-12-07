@@ -1,7 +1,7 @@
 # Banking Transfers POC
 
 A locally runnable banking-transfers proof of concept built around real CQRS and
-Event Sourcing with **Axon Framework 4.13.2** and **Axon Server 2026.1.8**.
+Event Sourcing with **Axon Framework 4.13.2** and **Axon Server 2024.2.24**.
 
 Customers can authenticate, manage beneficiaries, create transfers, inspect their
 history, and cancel pending transfers. A read-only chatbot accesses the same
@@ -13,7 +13,7 @@ customer-scoped read APIs through the **Model Context Protocol (MCP)**.
 |---|---|
 | Language | Java 21, TypeScript, Python 3.11 |
 | Backend | Spring Boot 3.5.16, Spring Cloud 2025.0.3 |
-| CQRS / ES | Axon Framework 4.13.2, Axon Server 2026.1.8 |
+| CQRS / ES | Axon Framework 4.13.2, Axon Server 2024.2.24 |
 | Data | PostgreSQL 17 (one database per business service), Flyway |
 | Edge | Spring Cloud Gateway (reactive), Eureka, Spring Cloud Config |
 | Chatbot | FastAPI + official MCP Python SDK |

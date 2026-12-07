@@ -1,0 +1,57 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  datasource:
+    url: ${BENEFICIARY_DB_URL:jdbc:postgresql://localhost:5432/beneficiary_db}
+    username: ${BENEFICIARY_DB_USER:beneficiary}
+    password: ${BENEFICIARY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+axon:
+  axonserver:
+    servers: ${AXON_SERVER_SERVERS:localhost:8124}
+    client-id: beneficiary-service
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    tokenstore: jpa
+    processors:
+      beneficiary-projection:
+        mode: tracking
+        initial-segment-count: 1
+
+banking:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:banking-transfers-poc}
+  rib:
+    # Simulated remote RIB-validation adapter (deterministic POC rules).
+    adapter: deterministic
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
