@@ -122,3 +122,5 @@ temp/
 .cache/
 .playwright/
 test-results/
+screenshots/
+*.png

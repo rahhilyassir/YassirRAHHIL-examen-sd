@@ -6,7 +6,8 @@ FROM maven:3.9.16-eclipse-temurin-21 AS build
 ARG MODULE
 WORKDIR /workspace
 COPY . .
-RUN mvn -B -ntp -pl "${MODULE}" -am package -DskipTests
+RUN --mount=type=cache,target=/root/.m2,sharing=locked \
+    mvn -B -ntp -pl "${MODULE}" -am package -DskipTests
 
 FROM eclipse-temurin:21.0.13.1_2-jre-jammy
 ARG MODULE

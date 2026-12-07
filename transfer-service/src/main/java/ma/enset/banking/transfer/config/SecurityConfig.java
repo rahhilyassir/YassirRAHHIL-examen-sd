@@ -31,6 +31,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/transfers", "/api/transfers/*")
+                        .hasAnyRole("CUSTOMER", "OPERATOR")
                         .requestMatchers(HttpMethod.POST, "/api/transfers/*/reject").hasRole("OPERATOR")
                         .requestMatchers("/internal/**").hasRole("OPERATOR")
                         .requestMatchers("/api/**").hasRole("CUSTOMER")

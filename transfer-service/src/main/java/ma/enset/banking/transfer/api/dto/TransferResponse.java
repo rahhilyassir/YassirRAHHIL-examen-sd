@@ -9,6 +9,7 @@ import java.time.Instant;
 
 public record TransferResponse(
         String id,
+        String customerId,
         String beneficiaryId,
         String beneficiaryFirstName,
         String beneficiaryLastName,
@@ -28,6 +29,7 @@ public record TransferResponse(
     public static TransferResponse from(TransferView view) {
         return new TransferResponse(
                 view.getId(),
+                view.getCustomerId(),
                 view.getBeneficiaryId(),
                 view.getBeneficiaryFirstName(),
                 view.getBeneficiaryLastName(),

@@ -201,6 +201,7 @@ public class TransferApplicationService {
         // Build an honest PENDING response from the idempotency record's stored metadata.
         TransferResponse pending = new TransferResponse(
                 record.getTransferId(),
+                record.getCustomerId(),
                 null,
                 record.getBeneficiaryFirstName(),
                 record.getBeneficiaryLastName(),
@@ -222,6 +223,7 @@ public class TransferApplicationService {
                                       TransferStatus status, Instant at) {
         return new TransferResponse(
                 transferId,
+                beneficiary.customerId(),
                 beneficiary.id(),
                 beneficiary.firstName(),
                 beneficiary.lastName(),
@@ -239,6 +241,7 @@ public class TransferApplicationService {
     private TransferResponse expected(TransferView current, TransferStatus status, Instant at, String reason) {
         return new TransferResponse(
                 current.getId(),
+                current.getCustomerId(),
                 current.getBeneficiaryId(),
                 current.getBeneficiaryFirstName(),
                 current.getBeneficiaryLastName(),

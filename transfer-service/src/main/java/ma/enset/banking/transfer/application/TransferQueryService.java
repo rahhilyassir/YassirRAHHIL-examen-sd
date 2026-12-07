@@ -29,9 +29,25 @@ public class TransferQueryService {
 
     public List<TransferResponse> list(String customerId, TransferStatus status, TransferType type,
                                        String beneficiaryId, int limit) {
+        return search(customerId, status, type, beneficiaryId, limit);
+    }
+
+    /**
+     * Operator queue: no customer filter, but still bounded and read-only. Access is
+     * enforced by the OPERATOR authority at the API layer.
+     */
+    public List<TransferResponse> listAll(TransferStatus status, TransferType type,
+                                          String beneficiaryId, int limit) {
+        return search(null, status, type, beneficiaryId, limit);
+    }
+
+    private List<TransferResponse> search(String customerId, TransferStatus status, TransferType type,
+                                          String beneficiaryId, int limit) {
         Specification<TransferView> specification = (root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
-            predicates.add(builder.equal(root.get("customerId"), customerId));
+            if (customerId != null) {
+                predicates.add(builder.equal(root.get("customerId"), customerId));
+            }
             if (status != null) {
                 predicates.add(builder.equal(root.get("status"), status));
             }

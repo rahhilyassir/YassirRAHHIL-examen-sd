@@ -139,6 +139,23 @@ class TransferApiIntegrationTest {
     }
 
     @Test
+    void operatorCanReadTheModerationQueueAndDetails() throws Exception {
+        String id = createId("idem-" + UUID.randomUUID(), new BigDecimal("175.00"));
+        awaitProjection(id, "CUST-001");
+        String operator = token("OPS-001", "Operator", "OPERATOR");
+
+        mvc.perform(get("/api/transfers").param("status", "PENDING")
+                        .header(HttpHeaders.AUTHORIZATION, operator))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '" + id + "')]").exists());
+
+        mvc.perform(get("/api/transfers/{id}", id)
+                        .header(HttpHeaders.AUTHORIZATION, operator))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customerId").value("CUST-001"));
+    }
+
+    @Test
     void rejectsInsufficientSimulatedBalance() throws Exception {
         when(accountBalancePort.check(anyString(), any(BigDecimal.class)))
                 .thenReturn(new AccountBalancePort.BalanceCheck(false, new BigDecimal("50.00"), "MAD"));

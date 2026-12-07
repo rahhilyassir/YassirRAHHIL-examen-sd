@@ -63,6 +63,10 @@ public class TransferIdempotencyRecord {
         return id;
     }
 
+    public String getCustomerId() {
+        return customerId;
+    }
+
     public String getTransferId() {
         return transferId;
     }

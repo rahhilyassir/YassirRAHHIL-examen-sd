@@ -85,6 +85,9 @@ public class TransferController {
             @RequestParam(required = false) TransferType type,
             @RequestParam(required = false) String beneficiaryId,
             @RequestParam(defaultValue = "50") @Min(1) @Max(100) int limit) {
+        if (customer.hasRole("OPERATOR")) {
+            return queryService.listAll(status, type, beneficiaryId, limit);
+        }
         return queryService.list(customer.customerId(), status, type, beneficiaryId, limit);
     }
 
@@ -96,6 +99,9 @@ public class TransferController {
     @GetMapping("/{transferId}")
     public TransferResponse get(@PathVariable String transferId,
                                 @AuthenticationPrincipal AuthenticatedCustomer customer) {
+        if (customer.hasRole("OPERATOR")) {
+            return TransferResponse.from(queryService.requireAnyView(transferId));
+        }
         return queryService.get(customer.customerId(), transferId);
     }
 
