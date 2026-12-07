@@ -1,0 +1,48 @@
+# Shared non-secret configuration for all services.
+# Secrets are supplied only through environment variables.
+
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  cloud:
+    config:
+      fail-fast: false
+  security:
+    user:
+      name: disabled
+      password: disabled
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+logging:
+  pattern:
+    level: "%5p [corr=%X{correlationId:-}]"
+  level:
+    root: INFO
+    ma.enset.banking: INFO
+    org.axonframework: INFO
