@@ -8,6 +8,7 @@ import java.time.Instant;
 
 public record BeneficiaryResponse(
         String id,
+        String customerId,
         String firstName,
         String lastName,
         String rib,
@@ -19,6 +20,7 @@ public record BeneficiaryResponse(
     public static BeneficiaryResponse from(BeneficiaryView view) {
         return new BeneficiaryResponse(
                 view.getId(),
+                view.getCustomerId(),
                 view.getFirstName(),
                 view.getLastName(),
                 view.getRib(),

@@ -45,7 +45,7 @@ public class JwtTokenService {
                 .expiration(Date.from(expiresAt))
                 .claim(CLAIM_NAME, displayName)
                 .claim(CLAIM_ROLES, roles)
-                .signWith(key)
+                .signWith(key, Jwts.SIG.HS256)
                 .compact();
         return new IssuedToken(token, expiresAt);
     }

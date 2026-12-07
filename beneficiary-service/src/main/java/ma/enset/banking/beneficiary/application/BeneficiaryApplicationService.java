@@ -90,7 +90,7 @@ public class BeneficiaryApplicationService {
             return new BeneficiaryCreateResponse(BeneficiaryResponse.from(view.get()), true);
         }
         BeneficiaryResponse fallback = new BeneficiaryResponse(
-                beneficiaryId, firstName, lastName, rib, request.personType(),
+                beneficiaryId, customerId, firstName, lastName, rib, request.personType(),
                 BeneficiaryStatus.ACTIVE, createdAt, createdAt);
         return new BeneficiaryCreateResponse(fallback, false);
     }
@@ -123,8 +123,8 @@ public class BeneficiaryApplicationService {
         return projectionAwaiter.awaitStatus(beneficiaryId, BeneficiaryStatus.INACTIVE, PROJECTION_WAIT)
                 .map(BeneficiaryResponse::from)
                 .orElseGet(() -> new BeneficiaryResponse(
-                        current.getId(), current.getFirstName(), current.getLastName(), current.getRib(),
-                        current.getPersonType(), BeneficiaryStatus.INACTIVE,
+                        current.getId(), current.getCustomerId(), current.getFirstName(), current.getLastName(),
+                        current.getRib(), current.getPersonType(), BeneficiaryStatus.INACTIVE,
                         current.getCreatedAt(), deactivatedAt));
     }
 

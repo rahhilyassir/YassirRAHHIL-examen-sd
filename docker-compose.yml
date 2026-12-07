@@ -193,6 +193,46 @@ services:
       retries: 20
       start_period: 30s
 
+  chat-bot-service:
+    build:
+      context: ./chat-bot-service
+      dockerfile: Dockerfile
+    image: banking/chat-bot-service:0.1.0
+    container_name: banking-chat-bot-service
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-banking-transfers-poc}
+      BANKING_API_BASE_URL: http://gateway-service:8080
+      MCP_SELF_URL: http://localhost:8000/mcp
+      EUREKA_ENABLED: "true"
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      SERVICE_HOST: chat-bot-service
+      SERVICE_PORT: "8000"
+      CHATBOT_LLM_PROVIDER: ${CHATBOT_LLM_PROVIDER:-deterministic}
+      CHATBOT_LLM_BASE_URL: ${CHATBOT_LLM_BASE_URL:-}
+      CHATBOT_LLM_API_KEY: ${CHATBOT_LLM_API_KEY:-}
+      CHATBOT_LLM_MODEL: ${CHATBOT_LLM_MODEL:-}
+    ports:
+      - "127.0.0.1:${CHATBOT_PORT:-8000}:8000"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+      gateway-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
 volumes:
   postgres-data:
     name: banking-postgres-data

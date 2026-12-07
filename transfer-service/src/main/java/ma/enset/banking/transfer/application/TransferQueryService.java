@@ -1,5 +1,6 @@
 package ma.enset.banking.transfer.application;
 
+import jakarta.persistence.criteria.Predicate;
 import ma.enset.banking.common.error.BusinessRuleException;
 import ma.enset.banking.transfer.api.dto.TransferResponse;
 import ma.enset.banking.transfer.domain.TransferStatus;
@@ -8,9 +9,11 @@ import ma.enset.banking.transfer.projection.TransferView;
 import ma.enset.banking.transfer.projection.TransferViewRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,9 +29,23 @@ public class TransferQueryService {
 
     public List<TransferResponse> list(String customerId, TransferStatus status, TransferType type,
                                        String beneficiaryId, int limit) {
+        Specification<TransferView> specification = (root, query, builder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(builder.equal(root.get("customerId"), customerId));
+            if (status != null) {
+                predicates.add(builder.equal(root.get("status"), status));
+            }
+            if (type != null) {
+                predicates.add(builder.equal(root.get("type"), type));
+            }
+            if (beneficiaryId != null && !beneficiaryId.isBlank()) {
+                predicates.add(builder.equal(root.get("beneficiaryId"), beneficiaryId));
+            }
+            query.orderBy(builder.desc(root.get("requestedAt")));
+            return builder.and(predicates.toArray(Predicate[]::new));
+        };
         PageRequest page = PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "requestedAt"));
-        return repository.search(customerId, status, type,
-                        beneficiaryId == null || beneficiaryId.isBlank() ? null : beneficiaryId, page)
+        return repository.findAll(specification, page)
                 .stream()
                 .map(TransferResponse::from)
                 .toList();

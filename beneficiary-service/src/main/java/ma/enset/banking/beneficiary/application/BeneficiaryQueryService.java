@@ -1,14 +1,17 @@
 package ma.enset.banking.beneficiary.application;
 
+import jakarta.persistence.criteria.Predicate;
 import ma.enset.banking.beneficiary.api.dto.BeneficiaryResponse;
 import ma.enset.banking.beneficiary.domain.BeneficiaryStatus;
 import ma.enset.banking.beneficiary.domain.PersonType;
 import ma.enset.banking.beneficiary.projection.BeneficiaryView;
 import ma.enset.banking.beneficiary.projection.BeneficiaryViewRepository;
 import ma.enset.banking.common.error.BusinessRuleException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,8 +27,27 @@ public class BeneficiaryQueryService {
 
     public List<BeneficiaryResponse> list(String customerId, String query, BeneficiaryStatus status,
                                           PersonType personType) {
-        String normalizedQuery = query == null || query.isBlank() ? null : query.trim();
-        return repository.search(customerId, normalizedQuery, status, personType)
+        String normalizedQuery = query == null || query.isBlank() ? null : query.trim().toLowerCase();
+        Specification<BeneficiaryView> specification = (root, criteriaQuery, builder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(builder.equal(root.get("customerId"), customerId));
+            if (status != null) {
+                predicates.add(builder.equal(root.get("status"), status));
+            }
+            if (personType != null) {
+                predicates.add(builder.equal(root.get("personType"), personType));
+            }
+            if (normalizedQuery != null) {
+                String like = "%" + normalizedQuery + "%";
+                predicates.add(builder.or(
+                        builder.like(builder.lower(root.get("firstName")), like),
+                        builder.like(builder.lower(root.get("lastName")), like),
+                        builder.like(root.get("rib"), "%" + normalizedQuery + "%")));
+            }
+            criteriaQuery.orderBy(builder.desc(root.get("createdAt")));
+            return builder.and(predicates.toArray(Predicate[]::new));
+        };
+        return repository.findAll(specification)
                 .stream()
                 .map(BeneficiaryResponse::from)
                 .toList();
