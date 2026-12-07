@@ -46,6 +46,7 @@ function CustomerDashboard() {
       title: "Compte source",
       dataIndex: "sourceAccountRib",
       key: "source",
+      responsive: ["md"],
       render: (rib: string) => <span title={rib}>{maskRib(rib)}</span>,
     },
     {
@@ -65,6 +66,7 @@ function CustomerDashboard() {
       title: "Date",
       dataIndex: "requestedAt",
       key: "requestedAt",
+      responsive: ["md"],
       render: (value: string) => formatDateTime(value),
     },
   ];

@@ -79,6 +79,7 @@ export function TransfersPage() {
       title: "Type",
       dataIndex: "type",
       key: "type",
+      responsive: ["sm"],
       render: (_, transfer) => <TransferTypeTag type={transfer.type} />,
     },
     {
@@ -91,12 +92,14 @@ export function TransfersPage() {
       title: "Description",
       dataIndex: "description",
       key: "description",
+      responsive: ["lg"],
       ellipsis: true,
     },
     {
       title: "Créé le",
       dataIndex: "requestedAt",
       key: "requestedAt",
+      responsive: ["md"],
       render: (value: string) => formatDateTime(value),
     },
     {
