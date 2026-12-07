@@ -31,7 +31,7 @@ axon:
     events: jackson
     messages: jackson
   eventhandling:
-    tokenstore: jpa
+    tokenstore: jdbc
     processors:
       beneficiary-projection:
         mode: tracking
