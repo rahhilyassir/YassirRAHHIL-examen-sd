@@ -125,6 +125,8 @@ docker compose config --quiet
   transfer creation/cancellation, MCP chat, operator queue, and operator rejection.
 - PostgreSQL restart + Axon Server restart: projections and event-sourced aggregates
   survived; projection rebuild replayed 4 transfer events and 1 beneficiary event.
+- GitHub Actions CI run `47803755889` for commit `3c9b48a`: **all 4 jobs passed**
+  (backend, frontend, chatbot, Compose validation).
 
 ## Frontend development
 
@@ -235,8 +237,7 @@ Both require a valid customer bearer token.
   above.
 - The LLM adapter is configurable and unit-tested with a fake provider; deterministic mode
   is the default and requires no external service.
-- GitHub Actions workflow is committed; local equivalent commands were executed, but the
-  remote workflow run status must be checked on GitHub after pushing.
+- CI run `47803755889` passed all backend, frontend, chatbot, and Compose-validation jobs.
 - Screenshots, report, slides, and submission archives are intentionally not part of this
   implementation phase.
 
