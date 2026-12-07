@@ -14,10 +14,6 @@ spring:
     discovery:
       locator:
         enabled: false
-  security:
-    user:
-      name: gateway-unused
-      password: gateway-unused
 
 management:
   endpoints:

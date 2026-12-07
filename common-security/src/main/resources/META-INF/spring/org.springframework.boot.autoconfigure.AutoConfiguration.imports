@@ -1,1 +1,2 @@
 ma.enset.banking.common.security.BankingSecurityAutoConfiguration
+ma.enset.banking.common.security.BankingServletSecurityAutoConfiguration

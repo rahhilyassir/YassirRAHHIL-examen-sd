@@ -1,0 +1,51 @@
+spring:
+  cloud:
+    discovery:
+      enabled: false
+    config:
+      enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+banking:
+  jwt:
+    secret: "test-only-jwt-secret-with-at-least-32-bytes-1234567890"
+    issuer: banking-transfers-poc
+    ttl-seconds: 3600
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://localhost:3000
+  demo:
+    users:
+      - username: customer
+        password: customer-test-password
+        display-name: Yassir Demo
+        customer-id: CUST-001
+        roles:
+          - CUSTOMER
+      - username: customer2
+        password: customer2-test-password
+        display-name: Salma Demo
+        customer-id: CUST-002
+        roles:
+          - CUSTOMER
+      - username: operator
+        password: operator-test-password
+        display-name: Bank Operator
+        customer-id: OPS-001
+        roles:
+          - OPERATOR
+
+logging:
+  level:
+    ma.enset.banking: INFO
+    org.springframework.cloud.gateway: INFO
+    ma.enset.banking.gateway.web.CorrelationIdWebFilter: DEBUG
